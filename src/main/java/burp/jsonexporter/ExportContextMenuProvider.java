@@ -41,9 +41,16 @@ public class ExportContextMenuProvider implements ContextMenuItemsProvider {
                 : "Export " + withResponses.size() + " items to JSON for Claude Code";
 
         JMenuItem exportItem = new JMenuItem(menuText);
-        exportItem.addActionListener(e -> exportAll(withResponses));
-
+        exportItem.addActionListener(e -> exportAll(withResponses, false));
         menuItems.add(exportItem);
+
+        String bodyMenuText = withResponses.size() == 1
+                ? "Export Response Body"
+                : "Export " + withResponses.size() + " Response Bodies";
+        JMenuItem exportBodyItem = new JMenuItem(bodyMenuText);
+        exportBodyItem.addActionListener(e -> exportAll(withResponses, true));
+        menuItems.add(exportBodyItem);
+
         return menuItems;
     }
 
@@ -65,13 +72,15 @@ public class ExportContextMenuProvider implements ContextMenuItemsProvider {
         return results;
     }
 
-    private void exportAll(List<HttpRequestResponse> requestResponses) {
+    private void exportAll(List<HttpRequestResponse> requestResponses, boolean bodyOnly) {
         List<String> exportedFiles = new ArrayList<>();
         List<String> errors = new ArrayList<>();
 
         for (HttpRequestResponse rr : requestResponses) {
             try {
-                String filePath = exporter.export(rr);
+                String filePath = bodyOnly
+                        ? exporter.exportResponseBody(rr)
+                        : exporter.export(rr);
                 exportedFiles.add(filePath);
             } catch (Exception e) {
                 errors.add(e.getMessage());

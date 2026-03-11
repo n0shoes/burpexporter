@@ -45,6 +45,19 @@ public class RequestResponseExporter {
         return filePath.toString();
     }
 
+    public String exportResponseBody(HttpRequestResponse requestResponse) throws IOException {
+        ensureExportDirectoryExists();
+
+        LocalDateTime now = LocalDateTime.now();
+        String filename = generateFilename(requestResponse.request(), now, "_body");
+        Path filePath = Paths.get(EXPORT_DIR, filename);
+
+        String body = requestResponse.response().bodyToString();
+        Files.writeString(filePath, body);
+
+        return filePath.toString();
+    }
+
     private void ensureExportDirectoryExists() throws IOException {
         Path exportPath = Paths.get(EXPORT_DIR);
         if (!Files.exists(exportPath)) {
@@ -93,10 +106,14 @@ public class RequestResponseExporter {
     }
 
     private String generateFilename(HttpRequest request, LocalDateTime timestamp) {
+        return generateFilename(request, timestamp, "");
+    }
+
+    private String generateFilename(HttpRequest request, LocalDateTime timestamp, String suffix) {
         String path = request.path();
         String endpoint = extractEndpoint(path);
         String timestampStr = timestamp.format(FILENAME_FORMATTER);
-        return timestampStr + "_" + endpoint + ".json";
+        return timestampStr + "_" + endpoint + suffix + ".json";
     }
 
     private String extractEndpoint(String path) {

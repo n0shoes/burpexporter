@@ -17,7 +17,7 @@ build/
 Thumbs.db
 
 # Beans
-.beans/
+#.beans/
 
 # Java
 *.class
